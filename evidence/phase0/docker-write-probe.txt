@@ -1,0 +1,1 @@
+staging Docker workspace write passed
