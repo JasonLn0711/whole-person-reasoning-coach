@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reasoning-coach.local/schemas/item.schema.json",
+  "title": "Content Item V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schema_version", "id", "version", "status", "chapter_id", "session_id", "locale", "domain_surface", "transfer_distance", "difficulty", "prompt", "required_output", "reasoning_markers", "common_error_codes", "scoring_anchors", "prohibited_early_hints", "safety_notes", "source_provenance", "provenance"],
+  "properties": {
+    "kind": {"const": "item"},
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[A-L][1-5]-S[1-9][0-9]*-I[0-9]{2}$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "status": {"enum": ["draft", "schema_valid", "pedagogy_review", "adversarial_review", "pilot", "approved", "retired"]},
+    "chapter_id": {"type": "string", "pattern": "^[A-L][1-5]$"},
+    "session_id": {"type": "string", "pattern": "^[A-L][1-5]-S[1-9][0-9]*$"},
+    "locale": {"type": "string", "minLength": 2},
+    "domain_surface": {"type": "string", "minLength": 1},
+    "transfer_distance": {"enum": ["familiar", "near", "far"]},
+    "difficulty": {"type": "integer", "minimum": 1, "maximum": 5},
+    "prompt": {"type": "string", "minLength": 10},
+    "required_output": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "reasoning_markers": {"type": "object", "additionalProperties": false, "required": ["positive", "negative"], "properties": {"positive": {"type": "array", "items": {"type": "string", "minLength": 1}}, "negative": {"type": "array", "items": {"type": "string", "minLength": 1}}}},
+    "common_error_codes": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "scoring_anchors": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "object", "additionalProperties": false, "required": ["0", "2", "4"], "properties": {"0": {"type": "string"}, "1": {"type": "string"}, "2": {"type": "string"}, "3": {"type": "string"}, "4": {"type": "string"}}}},
+    "prohibited_early_hints": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "safety_notes": {"type": "array", "items": {"type": "string"}},
+    "source_provenance": {"type": "object", "additionalProperties": false, "required": ["type", "reviewer", "reviewed_at"], "properties": {"type": {"enum": ["authored", "adapted", "generated"]}, "reviewer": {"type": "string", "minLength": 1}, "reviewed_at": {"type": "string", "format": "date"}, "source": {"type": "string"}}},
+    "provenance": {"$ref": "#/$defs/provenance"}
+  },
+  "$defs": {"provenance": {"type": "object", "additionalProperties": false, "required": ["author", "created_at"], "properties": {"author": {"type": "string", "minLength": 1}, "created_at": {"type": "string", "format": "date-time"}, "source": {"type": "string"}}}}
+}

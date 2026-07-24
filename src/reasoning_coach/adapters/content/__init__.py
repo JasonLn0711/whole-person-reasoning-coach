@@ -1,0 +1,1 @@
+"""Versioned filesystem content adapter."""

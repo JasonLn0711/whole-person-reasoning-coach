@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reasoning-coach.local/schemas/cron-manifest.schema.json",
+  "title": "Hermes Cron Manifest V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schema_version", "jobs", "provenance"],
+  "properties": {
+    "kind": {"const": "cron-manifest"},
+    "schema_version": {"const": 1},
+    "jobs": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "version", "enabled", "timezone", "schedule", "workdir", "provider", "model", "enabled_toolsets", "timeout_seconds", "max_retries", "retry_backoff_seconds", "idempotency_key", "delivery_policy", "prompt_file", "owner", "severity_on_failure", "lease_seconds", "catch_up_policy"], "properties": {"id": {"type": "string", "minLength": 1}, "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}, "enabled": {"type": "boolean"}, "timezone": {"type": "string", "minLength": 3}, "schedule": {"type": "string", "minLength": 1}, "workdir": {"type": "string", "pattern": "^/"}, "provider": {"type": "string", "minLength": 1}, "model": {"type": "string", "minLength": 1}, "enabled_toolsets": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}, "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 3600}, "max_retries": {"type": "integer", "minimum": 0, "maximum": 10}, "retry_backoff_seconds": {"type": "array", "items": {"type": "integer", "minimum": 1}}, "idempotency_key": {"type": "string", "minLength": 8}, "delivery_policy": {"enum": ["never", "on_failure", "on_success_nonempty", "on_success_nonempty_or_failure"]}, "prompt_file": {"type": "string", "minLength": 1}, "owner": {"type": "string", "minLength": 1}, "severity_on_failure": {"enum": ["P0", "P1", "P2", "P3"]}, "lease_seconds": {"type": "integer", "minimum": 1}, "catch_up_policy": {"enum": ["skip", "run_once", "reconcile"]}}}},
+    "provenance": {"$ref": "#/$defs/provenance"}
+  },
+  "$defs": {"provenance": {"type": "object", "additionalProperties": false, "required": ["author", "created_at"], "properties": {"author": {"type": "string", "minLength": 1}, "created_at": {"type": "string", "format": "date-time"}, "source": {"type": "string"}}}}
+}

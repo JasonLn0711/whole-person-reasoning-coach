@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reasoning-coach.local/schemas/chapter.schema.json",
+  "title": "Chapter Definition V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schema_version", "id", "version", "title", "single_target", "prerequisites", "definitions", "common_errors", "sessions", "retention", "pass_policy", "provenance"],
+  "properties": {
+    "kind": {"const": "chapter"},
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[A-L][1-5]$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "title": {"type": "string", "minLength": 1},
+    "single_target": {"type": "string", "minLength": 10},
+    "prerequisites": {"type": "array", "items": {"type": "string", "pattern": "^[A-L][1-5]$"}, "uniqueItems": true},
+    "definitions": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["term", "operational_definition"], "properties": {"term": {"type": "string", "minLength": 1}, "operational_definition": {"type": "string", "minLength": 5}}}},
+    "common_errors": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "sessions": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["id", "cognitive_action", "timebox_minutes", "item_policy"], "properties": {"id": {"type": "string", "pattern": "^[A-L][1-5]-S[1-9][0-9]*$"}, "cognitive_action": {"type": "string", "minLength": 5}, "timebox_minutes": {"type": "integer", "minimum": 1, "maximum": 120}, "item_policy": {"enum": ["familiar_domain", "controlled_examples", "adversarial", "near_transfer", "far_transfer", "mastery_gate"]}}}},
+    "retention": {"type": "object", "additionalProperties": false, "required": ["day_7", "day_30_far_transfer"], "properties": {"day_7": {"enum": ["required", "optional"]}, "day_30_far_transfer": {"enum": ["required_for_M5", "optional"]}}},
+    "pass_policy": {"type": "object", "additionalProperties": false, "required": ["total_min", "per_dimension_min", "confidence_gap_max"], "properties": {"total_min": {"type": "integer", "minimum": 0}, "per_dimension_min": {"type": "integer", "minimum": 0, "maximum": 4}, "confidence_gap_max": {"type": "integer", "minimum": 0, "maximum": 100}}},
+    "provenance": {"$ref": "#/$defs/provenance"}
+  },
+  "$defs": {"provenance": {"type": "object", "additionalProperties": false, "required": ["author", "created_at"], "properties": {"author": {"type": "string", "minLength": 1}, "created_at": {"type": "string", "format": "date-time"}, "source": {"type": "string"}}}}
+}

@@ -1,0 +1,41 @@
+name: quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Lockfile install
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Types
+        run: uv run mypy src
+      - name: Unit, property and contract tests
+        run: uv run pytest tests/unit tests/property tests/contract -q
+      - name: Integration and migration tests
+        run: uv run pytest tests/integration -q
+      - name: Fresh migration and content contract
+        run: |
+          mkdir -p var
+          rm -f var/ci.db
+          REASONING_COACH_DATABASE_URL=sqlite:///var/ci.db uv run alembic upgrade head
+          uv run reasoning-coach content validate --all --json
+      - name: Repository secret and link baseline
+        run: python3 scripts/validate_phase0.py
+      - name: Dependency vulnerabilities
+        run: uv run pip-audit

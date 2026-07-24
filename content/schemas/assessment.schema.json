@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reasoning-coach.local/schemas/assessment.schema.json",
+  "title": "Assessment Candidate V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schema_version", "assessment_id", "session_id", "status", "scores", "evidence", "error_codes", "confidence_gap", "fatal_errors", "recommended_next_action", "uncertainties", "provenance"],
+  "properties": {
+    "kind": {"const": "assessment"},
+    "schema_version": {"const": 1},
+    "idempotency_key": {"type": "string", "minLength": 8, "maxLength": 200},
+    "assessment_id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "session_id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "status": {"enum": ["provisional", "completed", "invalid"]},
+    "answer_text": {"type": "string", "minLength": 1},
+    "scores": {"type": "object", "additionalProperties": false, "required": ["target_execution", "mechanism_understanding", "counterexample_boundary", "transfer", "calibration_revision"], "properties": {"target_execution": {"type": "integer", "minimum": 0, "maximum": 4}, "mechanism_understanding": {"type": "integer", "minimum": 0, "maximum": 4}, "counterexample_boundary": {"type": "integer", "minimum": 0, "maximum": 4}, "transfer": {"type": "integer", "minimum": 0, "maximum": 4}, "calibration_revision": {"type": "integer", "minimum": 0, "maximum": 4}}},
+    "confidence": {"type": "integer", "minimum": 0, "maximum": 100},
+    "evidence": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["dimension", "answer_span", "reason"], "properties": {"dimension": {"enum": ["target_execution", "mechanism_understanding", "counterexample_boundary", "transfer", "calibration_revision"]}, "answer_span": {"type": "string", "minLength": 1}, "start": {"type": "integer", "minimum": 0}, "end": {"type": "integer", "minimum": 1}, "quote": {"type": "string", "minLength": 1}, "reason": {"type": "string", "minLength": 1}}}},
+    "error_codes": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "confidence_gap": {"type": "integer", "minimum": 0, "maximum": 100},
+    "fatal_errors": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "recommended_next_action": {"enum": ["commit", "targeted_follow_up", "remediation", "human_review", "assessment_failed"]},
+    "uncertainties": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "provenance": {"$ref": "#/$defs/provenance"}
+  },
+  "$defs": {"provenance": {"type": "object", "additionalProperties": false, "required": ["author", "created_at"], "properties": {"author": {"type": "string", "minLength": 1}, "created_at": {"type": "string", "format": "date-time"}, "source": {"type": "string"}}}}
+}

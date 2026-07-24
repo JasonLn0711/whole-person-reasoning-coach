@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Deterministic Phase 0 repository validation."""
+
 from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +45,11 @@ SECRET_PATTERNS = {
 ARCHIVE_SUFFIXES = (".key", ".pem", ".enc", ".zip", ".tar.gz", ".tar.zst")
 LINK_RE = re.compile(r"!?(?:\[[^\]]*\])\(([^)]+)\)")
 EXCLUDED_LINK_SOURCES = {"docs/HERMES_GOAL_PROMPT.md", "docs/IMPLEMENTATION_PLAN.md"}
+EXCLUDED_TREES = {".git", ".venv", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".hypothesis"}
+
+
+def is_repository_source(path: Path) -> bool:
+    return not (set(path.relative_to(ROOT).parts) & EXCLUDED_TREES)
 
 
 def digest(path: Path) -> str:
@@ -77,8 +83,10 @@ def main() -> int:
     if capability.get("staging_validation", {}).get("terminal_network") != "blocked":
         fail("staging terminal network boundary is not passed")
 
-    text_files = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts]
-    forbidden_archives = [str(p.relative_to(ROOT)) for p in text_files if p.name.endswith(ARCHIVE_SUFFIXES)]
+    text_files = [p for p in ROOT.rglob("*") if p.is_file() and is_repository_source(p)]
+    forbidden_archives = [
+        str(p.relative_to(ROOT)) for p in text_files if p.name.endswith(ARCHIVE_SUFFIXES)
+    ]
     if forbidden_archives:
         fail(f"secret/archive material present in repo: {forbidden_archives}")
 
@@ -96,6 +104,8 @@ def main() -> int:
 
     broken_links: list[str] = []
     for source in ROOT.rglob("*.md"):
+        if not is_repository_source(source):
+            continue
         relative_source = str(source.relative_to(ROOT))
         if relative_source in EXCLUDED_LINK_SOURCES:
             continue
@@ -110,14 +120,19 @@ def main() -> int:
     if broken_links:
         fail(f"broken local Markdown links: {broken_links}")
 
-    print(json.dumps({
-        "status": "ok",
-        "required_files": len(REQUIRED),
-        "source_hashes": len(EXPECTED_HASHES),
-        "files_scanned_for_secrets": len(text_files),
-        "broken_links": 0,
-        "forbidden_archives": 0,
-    }, sort_keys=True))
+    print(
+        json.dumps(
+            {
+                "status": "ok",
+                "required_files": len(REQUIRED),
+                "source_hashes": len(EXPECTED_HASHES),
+                "files_scanned_for_secrets": len(text_files),
+                "broken_links": 0,
+                "forbidden_archives": 0,
+            },
+            sort_keys=True,
+        )
+    )
     return 0
 
 
